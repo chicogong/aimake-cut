@@ -4,6 +4,7 @@
   "description": "Storyboard-as-Code product demo video CLI for macOS — Cinema Stage framing, 1080p/2K/4K CoreGraphics rendering, camera zooms, animated cursor clicks, spotlights, hand-drawn circles, auto micro-SFX & QA gates. Zero Chromium.",
   "license": "MIT",
   "type": "module",
+  "repository": "github:chicogong/aimake-cut",
   "publishConfig": {
     "access": "public"
   },
