@@ -1,0 +1,7 @@
+{
+  "cues": [
+    { "id": 1, "start": 0.2, "end": 2.4, "text": "See the real UI before you merge" },
+    { "id": 2, "start": 2.8, "end": 8.6, "text": "Zoom, click, spotlight, and auto micro-SFX from one JSON file" },
+    { "id": 3, "start": 9.2, "end": 11.8, "text": "Built with ScreenStage" }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.tgz
+*.mp4
+*.wav
+*.png
+
+__pycache__/
+*.pyc

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Promo Studio · 归一化坐标拾取器 (0.0–1.0)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
+  header { padding: 12px 20px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 16px; color: #f8fafc; }
+  .pill { background: #334155; border: 1px solid #475569; color: #f8fafc; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; }
+  .pill.active { background: #0071e3; border-color: #38bdf8; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+  .stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; background: #020617; }
+  .dropzone { border: 2px dashed #475569; border-radius: 16px; padding: 60px 80px; text-align: center; color: #94a3b8; cursor: pointer; }
+  .canvas-wrap { position: relative; display: none; user-select: none; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .canvas-wrap img { display: block; max-width: 100%; max-height: calc(100vh - 110px); pointer-events: none; }
+  #overlay { position: absolute; inset: 0; cursor: crosshair; }
+  aside { background: #1e293b; border-left: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; }
+  pre { margin: 0; font: 12px/1.45 Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; color: #38bdf8; }
+  button.copy { background: #0071e3; color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  button.copy:hover { background: #2563eb; }
+  .meta { font: 12px Menlo, monospace; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Promo Studio · 归一化坐标拾取器</h1>
+  <label class="pill">选择截图<input id="fileInput" type="file" accept="image/*" hidden /></label>
+  <span class="meta" id="imgInfo">拖入任意 PNG/JPG 截图（支持直接 Cmd+V 粘贴）</span>
+  <span class="meta" id="livePos" style="margin-left:auto">x: 0.000, y: 0.000</span>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <div class="dropzone" id="dropzone">拖入截图到这里，或点击上方「选择截图」/ 直接粘贴图片<br><br><b>单击</b> = 拾取点位（cursor / focus / anchor）&nbsp;&nbsp;|&nbsp;&nbsp;<b>拖拽框选</b> = 拾取矩形（spotlight / circle / box）</div>
+    <div class="canvas-wrap" id="wrap">
+      <img id="img" />
+      <canvas id="overlay"></canvas>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h3>当前点位 [nx, ny] <button class="copy" data-target="outPoint">复制</button></h3>
+      <pre id="outPoint">单击截图拾取点位...</pre>
+    </div>
+    <div class="card">
+      <h3>Cursor / Click 片段 <button class="copy" data-target="outCursor">复制</button></h3>
+      <pre id="outCursor">{ "t": 1.6, "pos": [0.500, 0.500], "click": true }</pre>
+    </div>
+    <div class="card">
+      <h3>Camera 聚焦片段 <button class="copy" data-target="outCamera">复制</button></h3>
+      <pre id="outCamera">{ "t": 1.5, "scale": 1.60, "focus": [0.500, 0.500], "ease": "cubic" }</pre>
+    </div>
+    <div class="card">
+      <h3>Spotlight 聚光灯片段 <button class="copy" data-target="outSpot">复制</button></h3>
+      <pre id="outSpot">拖拽框选区域生成 rect...</pre>
+    </div>
+    <div class="card">
+      <h3>Circle 手绘圈重点 + Callout <button class="copy" data-target="outCircle">复制</button></h3>
+      <pre id="outCircle">拖拽框选区域生成...</pre>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const img = $('img'), cvs = $('overlay'), ctx = cvs.getContext('2d');
+let dragging = false, startPt = null, curRect = null, lastPt = [0.5, 0.5];
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    $('dropzone').style.display = 'none';
+    $('wrap').style.display = 'inline-block';
+    $('imgInfo').textContent = `${file.name || 'clipboard'} · ${img.naturalWidth}×${img.naturalHeight}`;
+    syncCanvas();
+  };
+  img.src = url;
+}
+function syncCanvas() {
+  cvs.width = img.clientWidth;
+  cvs.height = img.clientHeight;
+  redraw();
+}
+window.addEventListener('resize', () => { if (img.src) syncCanvas(); });
+$('fileInput').onchange = e => loadFile(e.target.files[0]);
+$('dropzone').onclick = () => $('fileInput').click();
+$('stage').ondragover = e => e.preventDefault();
+$('stage').ondrop = e => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); };
+window.addEventListener('paste', e => {
+  for (const item of e.clipboardData.items) if (item.type.startsWith('image/')) loadFile(item.getAsFile());
+});
+
+const f3 = n => Number(n.toFixed(3));
+function getNorm(e) {
+  const r = cvs.getBoundingClientRect();
+  return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+          Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))];
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  if (curRect) {
+    const [x, y, w, h] = curRect;
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+    ctx.clearRect(x * cvs.width, y * cvs.height, w * cvs.width, h * cvs.height);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(x * cvs.width, y * cvs.height, w * cvs.width, h * cvs.height);
+  }
+  if (lastPt) {
+    const px = lastPt[0] * cvs.width, py = lastPt[1] * cvs.height;
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+}
+
+function updateOutputs() {
+  const [px, py] = lastPt.map(f3);
+  $('outPoint').textContent = `[${px}, ${py}]`;
+  $('outCursor').textContent = `{ "t": 1.6, "pos": [${px}, ${py}], "click": true }`;
+  $('outCamera').textContent = `{ "t": 1.5, "scale": 1.60, "focus": [${px}, ${py}], "ease": "cubic" }`;
+  if (curRect) {
+    const [x, y, w, h] = curRect.map(f3);
+    const cx = f3(x + w / 2);
+    $('outSpot').textContent = `{ "type": "spotlight", "start": 1.4, "end": 4.2, "rect": [${x}, ${y}, ${w}, ${h}], "color": "accent", "dim": 0.44 }`;
+    $('outCircle').textContent = `{ "type": "circle", "start": 1.8, "end": 4.2, "rect": [${x}, ${y}, ${w}, ${h}], "color": "warn" },\n{ "type": "callout", "start": 2.0, "end": 4.2, "anchor": [${cx}, ${y}], "text": "重点说明文案", "side": "top", "color": "warn" }`;
+  }
+}
+
+cvs.onmousedown = e => { dragging = true; startPt = getNorm(e); };
+cvs.onmousemove = e => {
+  const p = getNorm(e);
+  $('livePos').textContent = `x: ${p[0].toFixed(3)}, y: ${p[1].toFixed(3)}`;
+  if (!dragging) return;
+  const x = Math.min(startPt[0], p[0]), y = Math.min(startPt[1], p[1]);
+  const w = Math.abs(p[0] - startPt[0]), h = Math.abs(p[1] - startPt[1]);
+  if (w > 0.008 || h > 0.008) { curRect = [x, y, w, h]; lastPt = [x + w / 2, y + h / 2]; }
+  redraw();
+};
+cvs.onmouseup = e => {
+  if (!dragging) return;
+  dragging = false;
+  const p = getNorm(e);
+  const w = Math.abs(p[0] - startPt[0]), h = Math.abs(p[1] - startPt[1]);
+  if (w <= 0.008 && h <= 0.008) { lastPt = p; }
+  else { curRect = [Math.min(startPt[0], p[0]), Math.min(startPt[1], p[1]), w, h]; lastPt = [curRect[0] + w / 2, curRect[1] + h / 2]; }
+  redraw();
+  updateOutputs();
+};
+
+document.querySelectorAll('button.copy').forEach(btn => {
+  btn.onclick = () => {
+    navigator.clipboard.writeText($(btn.dataset.target).textContent);
+    const old = btn.textContent; btn.textContent = '已复制';
+    setTimeout(() => btn.textContent = old, 1000);
+  };
+});
+</script>
+</body>
+</html>

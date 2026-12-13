@@ -1,0 +1,44 @@
+{
+  "name": "@aimake/cut",
+  "version": "0.1.0",
+  "description": "Storyboard-as-Code product demo video CLI for macOS — Cinema Stage framing, 1080p/2K/4K CoreGraphics rendering, camera zooms, animated cursor clicks, spotlights, hand-drawn circles, auto micro-SFX & QA gates. Zero Chromium.",
+  "license": "MIT",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "aimake-cut": "./bin/aimake-cut.js"
+  },
+  "files": [
+    "bin/",
+    "engine/*.swift",
+    "engine/*.py",
+    "engine/*.html",
+    "skills/",
+    "templates/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "aimake",
+    "screen-studio",
+    "product-demo",
+    "promo-video",
+    "storyboard",
+    "motion-graphics",
+    "cli",
+    "macos",
+    "agent-skill",
+    "remotion-alternative"
+  ],
+  "scripts": {
+    "check": "node --check bin/aimake-cut.js && python3 -m py_compile engine/gen_bgm_engine.py && swiftc -typecheck engine/promo_engine.swift -framework Cocoa -framework CoreGraphics -framework CoreText -framework ImageIO && swiftc -typecheck engine/promo_engine_vertical.swift -framework Cocoa -framework CoreGraphics -framework CoreText -framework ImageIO"
+  }
+}
