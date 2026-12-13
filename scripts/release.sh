@@ -22,5 +22,5 @@ echo "==> 4/4 Publishing aimake-cut to npm (public)"
 npm publish --access public --registry="$REGISTRY"
 
 echo ""
-echo "Published successfully! Verifying registry:"
-npm view aimake-cut version dist-tags --registry="$REGISTRY"
+echo "Published successfully! Verifying registry (new packages may take 10-60s to propagate):"
+npm view aimake-cut version dist-tags --registry="$REGISTRY" || echo "Note: npm CDN is still indexing the new package; re-run 'npm view aimake-cut' in 1 minute."
