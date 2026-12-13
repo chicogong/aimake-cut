@@ -1,10 +1,13 @@
 {
-  "name": "@aimake/cut",
+  "name": "aimake-cut",
   "version": "0.1.0",
   "description": "Storyboard-as-Code product demo video CLI for macOS — Cinema Stage framing, 1080p/2K/4K CoreGraphics rendering, camera zooms, animated cursor clicks, spotlights, hand-drawn circles, auto micro-SFX & QA gates. Zero Chromium.",
   "license": "MIT",
   "type": "module",
-  "repository": "github:chicogong/aimake-cut",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chicogong/aimake-cut.git"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -15,7 +18,7 @@
     "node": ">=18.0.0"
   },
   "bin": {
-    "aimake-cut": "./bin/aimake-cut.js"
+    "aimake-cut": "bin/aimake-cut.js"
   },
   "files": [
     "bin/",

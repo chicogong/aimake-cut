@@ -1,10 +1,10 @@
-# @aimake/cut
+# aimake-cut
 
 **Storyboard-as-Code product demo video CLI for macOS** — Apple & Screen Studio-grade camera zooms, animated macOS cursor clicks with ripples, spotlights, hand-drawn circles, callout pills, auto-synced micro-SFX, and cinema scrim subtitles. **Zero Chromium. Native CoreGraphics (`1080p` / `2K` / `4K`).**
 
 > **CLI binary name**: `aimake-cut` (intentionally not `cut`, so it never collides with POSIX `/usr/bin/cut`).
 
-## Why `@aimake/cut`?
+## Why `aimake-cut`?
 
 - **10x faster than browser-based renderers**: Compiles a lightweight native Swift (`CoreGraphics` + `CoreText`) binary on macOS and pipes raw frames straight to `ffmpeg` (BT.709, `CRF 15`, `deblock=-1,-1:aq-mode=3` tuned for razor-sharp UI typography).
 - **Native `--2k` (`2560x1440`) & `--4k` (`3840x2160`) vector/Retina scaling**: Rasterizes fonts, strokes, shadows, and 2x Retina screenshots natively at 2K/4K without changing any `1920x1080` layout coordinates.
@@ -24,25 +24,25 @@
 
 ```bash
 # 1. Scaffold a Cinema Stage starter project
-npx @aimake/cut init ./my-demo
+npx aimake-cut init ./my-demo
 
 # 2. Pick exact normalized (0.0-1.0) coordinates on your screenshots
-npx @aimake/cut picker
+npx aimake-cut picker
 
 # 3. Verify a single keyframe in < 1 second before full render (supports --2k / --4k)
-npx @aimake/cut preview ./my-demo/storyboard.json --at 4.5 --2k --out /tmp/check.png
+npx aimake-cut preview ./my-demo/storyboard.json --at 4.5 --2k --out /tmp/check.png
 
 # 4. Render crisp BT.709 MP4 with auto BGM + micro-SFX + cinema subtitles
-npx @aimake/cut render ./my-demo/storyboard.json --2k --out ./my-demo/launch.mp4
+npx aimake-cut render ./my-demo/storyboard.json --2k --out ./my-demo/launch.mp4
 
 # 5. Run technical QA gate
-npx @aimake/cut qa ./my-demo/launch.mp4
+npx aimake-cut qa ./my-demo/launch.mp4
 ```
 
 Or install globally:
 
 ```bash
-npm i -g @aimake/cut
+npm i -g aimake-cut
 aimake-cut --help
 ```
 
@@ -85,7 +85,7 @@ aimake-cut --help
 
 ## Bundled Agent Skill
 
-Run `npx @aimake/cut skill` to locate `skills/aimake-cut/SKILL.md` for Claude Code, Cursor, or Gemini.
+Run `npx aimake-cut skill` to locate `skills/aimake-cut/SKILL.md` for Claude Code, Cursor, or Gemini.
 
 ## License
 

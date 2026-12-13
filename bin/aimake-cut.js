@@ -108,7 +108,7 @@ function cmdInit(positional) {
           start: 0.0, end: 2.6, kind: 'kinetic_hook', dark: true, transition: 'cross_dissolve',
           headline: 'Ship faster without guessing',
           headline2: 'See the real UI before you merge',
-          subtitle: 'Built with @aimake/cut',
+          subtitle: 'Built with aimake-cut',
         },
         {
           start: 2.6, end: 9.0, kind: 'screenshot_stage', dark: false, transition: 'paper_slide',
@@ -134,7 +134,7 @@ function cmdInit(positional) {
         {
           start: 9.0, end: 12.0, kind: 'cta_close', dark: true,
           headline: 'Demo App',
-          subtitle: 'Built with @aimake/cut',
+          subtitle: 'Built with aimake-cut',
           url: 'example.com/demo-app',
           footer: 'macOS Native · Zero Chromium',
         },
@@ -142,12 +142,12 @@ function cmdInit(positional) {
     };
     fs.writeFileSync(sbDst, JSON.stringify(starter, null, 2) + '\n', 'utf8');
   }
-  console.log(`Initialized @aimake/cut project in ${targetDir}`);
+  console.log(`Initialized aimake-cut project in ${targetDir}`);
   console.log(`Next steps:`);
   console.log(`  1. Replace "image" paths in ${sbDst} with 2x Retina screenshots`);
-  console.log(`  2. Pick exact UI coordinates: npx @aimake/cut picker`);
-  console.log(`  3. Preview a frame:           npx @aimake/cut preview ${sbDst} --at 4.5`);
-  console.log(`  4. Render 1080p/2K/4K MP4:    npx @aimake/cut render ${sbDst} --2k`);
+  console.log(`  2. Pick exact UI coordinates: npx aimake-cut picker`);
+  console.log(`  3. Preview a frame:           npx aimake-cut preview ${sbDst} --at 4.5`);
+  console.log(`  4. Render 1080p/2K/4K MP4:    npx aimake-cut render ${sbDst} --2k`);
 }
 
 function cmdPicker() {
@@ -221,7 +221,7 @@ function cmdSkill() {
 }
 
 function printHelp() {
-  console.log(`@aimake/cut (aimake-cut) v0.1.0 — Storyboard-as-Code Product Demo Video CLI (macOS Native)
+  console.log(`aimake-cut (aimake-cut) v0.1.0 — Storyboard-as-Code Product Demo Video CLI (macOS Native)
 
 Usage:
   aimake-cut init [dir]                                             Scaffold a Cinema Stage starter project

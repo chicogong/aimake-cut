@@ -18,15 +18,9 @@ npm run check
 echo "==> 3/4 Dry-run packing to verify included files"
 npm pack --dry-run
 
-echo "==> 4/4 Publishing @aimake/cut to npm (public)"
-if ! npm publish --access public --registry="$REGISTRY"; then
-  echo ""
-  echo "Publish failed. Common fix for @aimake/* scoped packages:"
-  echo "  1. Ensure the free public org 'aimake' exists at npmjs.com/org/create"
-  echo "  2. Confirm your logged-in user has publish access to @aimake"
-  exit 1
-fi
+echo "==> 4/4 Publishing aimake-cut to npm (public)"
+npm publish --access public --registry="$REGISTRY"
 
 echo ""
 echo "Published successfully! Verifying registry:"
-npm view @aimake/cut version dist-tags --registry="$REGISTRY"
+npm view aimake-cut version dist-tags --registry="$REGISTRY"
